@@ -10,7 +10,7 @@ let player;
 function onYouTubeIframeAPIReady(){
   player=new YT.Player('yt',{
     host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',videoId:'y0Mw4Kk8u00',
-    playerVars:{playsinline:1,rel:0,origin:owner,hl:'es'},
+    playerVars:{autoplay:1,playsinline:1,rel:0,origin:owner,hl:'es'},
     events:{
       onReady:()=>tell('ready'),
       onStateChange:e=>tell(({1:'playing',2:'paused',0:'finished'})[e.data]||'loading'),

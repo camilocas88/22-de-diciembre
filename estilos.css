@@ -230,3 +230,43 @@ dialog::backdrop{background:#2a1009b5;backdrop-filter:blur(5px)}
   article{gap:12%}
   article p:not(.label){font-size:.94rem}
 }
+
+/* La hoja de nuestro primer diciembre. */
+article>.date-page{
+  width:min(77%,262px);justify-self:center;position:relative;text-align:center;
+  rotate:-5deg;border-radius:4px;background:#fffdf5;box-shadow:0 12px 20px #82441220,0 1px 3px #68342023,0 4px #f1ddbb,0 6px #fff7ee;
+  padding-bottom:22px;
+}
+.date-page span{display:block;padding:16px 0;color:var(--cream);background:#944223;font:600 .76rem/1.4 var(--sans);letter-spacing:.21em;text-transform:uppercase;border-radius:4px 4px 0 0}
+.date-page strong{display:block;font:500 8rem/1.28 var(--book);letter-spacing:-.055em;margin:-8px 0 8px}
+.date-page em{display:block;font:500 italic 1.8rem/1 var(--book)}
+.date-page svg{position:absolute;top:15%;left:10%;width:80%;height:66%;stroke:#b34a28;fill:none;stroke-linecap:round;stroke-width:1.8;opacity:.8;transform:rotate(9deg);stroke-dasharray:350;stroke-dashoffset:0;transition:stroke-dashoffset 1.6s .4s ease-out}
+.waiting .date-page svg{stroke-dashoffset:350}
+#navidad .script{margin-top:.52em;font-size:clamp(2rem,3.4vw,2.85rem);color:var(--caramel)}
+#navidad{scroll-margin-top:65px}
+#player{background:#452416 url(assets/ella.webp) center / contain no-repeat}
+#song .close{z-index:3}
+#song.floating{z-index:9}
+@media(max-width:760px),(max-height:600px){
+  .music>span .action{display:inline}
+  .date-page{width:min(72%,205px);padding-bottom:17px;margin-bottom:14px}
+  .date-page strong{font-size:6.5rem}
+  .date-page span{padding:11px 0;font-size:.62rem}
+  .date-page em{font-size:1.55rem}
+  #song.floating{width:fit-content;right:0;left:0;margin:auto;bottom:0;padding:5px}
+  #song.floating .close{right:-48px;top:0}
+  #song.floating #player{width:min(258px,calc(100vw - 114px));height:200px}
+}
+@media(max-width:760px) and (min-height:700px){
+  body:has(#song.floating:not([hidden])) .cover{top:28%;--size:min(13vw,7.4svh)}
+  #song.floating{top:calc(51svh + 4px);bottom:auto}
+}
+@media(max-width:760px) and (max-height:699px){
+  body:has(#song.floating:not([hidden])) .cover{top:30%;--size:min(13vw,7svh)}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #song.floating{right:0;left:auto;bottom:0}
+  #song.floating .close{right:0;top:-48px}
+  #song.floating #player{width:200px}
+  body:has(#song.floating:not([hidden])) .cover{width:calc(100% - 215px);top:46%;--size:min(8vw,10svh)}
+}

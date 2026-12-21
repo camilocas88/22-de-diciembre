@@ -18,53 +18,50 @@ document.addEventListener('click',e=>{
   if(!anchor)return;
   e.preventDefault();
   if(link.id==='begin' && !musicTouched && !isPlaying){
-    startSong(true);
+    startSong();
     return;
   }
+  if(link.id==='begin'||link.closest('nav'))dock();
   scrollToEl(anchor);
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!toc.hidden){setMenu(false);menu.focus()}
 });
 
-// Un reproductor de YouTube visible y una alternativa para navegadores que bloquean el sonido.
-const song=$('#song'), music=$('.music'),listen=$('.listen');
-let isPlaying=false,musicTouched=false,ready=false,wantsMusic=false,playerFrame=null,seen=false;
-const playerCommands=action=>playerFrame?.contentWindow?.postMessage(action,location.origin);
-function updatePlayer(playing){
+// El reproductor pide sonido en cuanto se carga. Una pausa siempre se respeta.
+const song=$('#song'), music=$('.music'), listen=$('.listen');
+const songText=$('#song-message'), invitation=songText.textContent;
+const playerFrame=document.createElement('iframe');
+let isPlaying=false, musicTouched=false, ready=false, playRequested=false, pausedByUser=false;
+const playerCommands=action=>playerFrame.contentWindow?.postMessage(action,location.origin);
+function updatePlayer(playing,blocked=false){
   isPlaying=playing;
   music.setAttribute('aria-pressed',String(playing));
   music.setAttribute('aria-label',playing?'Pausar Ella de Rata Blanca':'Escuchar Ella de Rata Blanca');
+  $('.music .action').textContent=blocked?'Activar ':'';
   $('.listen span').textContent=playing?'Pausar nuestra canción':'Escuchar nuestra canción';
+  $('#begin span').textContent=blocked?'Recorrer con música':'Recorrer nuestra historia';
 }
-function playIfReady(){
-  if(ready && wantsMusic && seen)playerCommands('play');
+function dock(){
+  song.classList.remove('floating');
 }
-const inSight=new IntersectionObserver(([entry])=>{
-  seen=entry.intersectionRatio>.5;
-  if(seen && !isPlaying)playIfReady();
-},{threshold:[0,.51]});
-function startSong(fromCover=false,autoplay=false){
-  musicTouched=!autoplay;
-  wantsMusic=true;
-  if(!playerFrame){
-    playerFrame=document.createElement('iframe');
-    playerFrame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
-    playerFrame.title='Ella de Rata Blanca en YouTube';
-    playerFrame.src='musica.html';
-    $('#player').append(playerFrame);
-    inSight.observe(playerFrame);
-  }
+function startSong(){
+  musicTouched=true;
+  pausedByUser=false;
+  playRequested=true;
   song.hidden=false;
-  song.classList.toggle('floating',autoplay);
-  if(!autoplay)scrollToEl(song,!fromCover);
-  playIfReady();
+  dock();
+  songText.textContent=invitation;
+  // Mover el reproductor a la vista en el propio toque conserva el gesto del usuario.
+  scrollToEl(song,true);
+  if(ready)playerCommands('play');
 }
 function stopSong(){
+  pausedByUser=musicTouched=true;
+  playRequested=false;
   playerCommands('pause');
-  wantsMusic=false;musicTouched=true;
-  if(song.classList.contains('floating'))song.hidden=true;
   updatePlayer(false);
+  if(song.classList.contains('floating'))song.hidden=true;
 }
 function toggleSong(){
   if(isPlaying)stopSong();else startSong();
@@ -76,28 +73,51 @@ $('#song .close').onclick=()=>{
   if(!popped)scrollToEl($('#historia'),true);
 };
 window.addEventListener('message',e=>{
-  if(!playerFrame||e.origin!==location.origin||e.source!==playerFrame.contentWindow)return;
-  if(e.data==='ready'){ready=true;playIfReady()}
-  if(e.data==='playing'){wantsMusic=false;updatePlayer(true)}
-  if(['paused','finished','blocked','error'].includes(e.data)){
-    updatePlayer(false);
-    wantsMusic=false;
-    if(song.classList.contains('floating'))song.hidden=true;
+  if(e.origin!==location.origin||e.source!==playerFrame.contentWindow)return;
+  switch(e.data){
+    case 'ready':
+      ready=true;
+      if(pausedByUser)playerCommands('pause');
+      else if(playRequested)playerCommands('play');
+      break;
+    case 'playing':
+      if(pausedByUser&&song.hidden){playerCommands('pause');break}
+      pausedByUser=false;
+      playRequested=false;
+      songText.textContent=invitation;
+      updatePlayer(true);
+      break;
+    case 'blocked':
+      if(pausedByUser)break;
+      playRequested=false;
+      updatePlayer(false,true);
+      songText.textContent='Toca el botón de reproducción para escuchar nuestra canción.';
+      if(!musicTouched)dock();
+      break;
+    case 'paused':
+    case 'finished':
+      if(isPlaying)musicTouched=true;
+      if(isPlaying||pausedByUser)updatePlayer(false);
+      if(song.classList.contains('floating')&&!playRequested)dock();
+      break;
+    case 'error':
+      playRequested=false;
+      updatePlayer(false);
+      songText.textContent='Puedes escuchar nuestra canción directamente en YouTube.';
+      dock();
+      break;
   }
 });
-// Detectar el permiso de reproducción antes de mostrar un minirreproductor.
-async function tryAutomaticMusic(){
-  try{
-    const media=document.createElement('audio');
-    const bytes=new Uint8Array(844);
-    bytes.set([82,73,70,70,68,3,0,0,87,65,86,69,102,109,116,32,16,0,0,0,1,0,1,0,64,31,0,0,64,31,0,0,1,0,8,0,100,97,116,97,32,3,0,0]);
-    bytes.fill(128,44);
-    media.src=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
-    try{await media.play()}finally{URL.revokeObjectURL(media.src)}
-    if(!musicTouched && !scrollY)startSong(false,true);
-  }catch{ /* El botón de entrada ofrece la reproducción al primer toque. */ }
-}
-tryAutomaticMusic();
+playerFrame.title='Ella de Rata Blanca en YouTube';
+playerFrame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
+playerFrame.src='musica.html?v=2';
+song.classList.add('floating');
+song.hidden=false;
+$('#player').append(playerFrame);
+window.addEventListener('scroll',()=>{
+  if(scrollY>80&&song.classList.contains('floating'))dock();
+},{passive:true});
+setTimeout(()=>{if(!ready&&!isPlaying)dock()},8000);
 
 // El sendero pasa por cada sello, también si el texto cambia de tamaño.
 const route=$('.pathway'),road=$('.road'),trace=$('.trace');
@@ -205,23 +225,25 @@ async function loadMemories(){
     const bytes=await response.arrayBuffer();
     return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
   }
-  const {captions,stops}=JSON.parse(new TextDecoder().decode(await read('recuerdos')));
-  album=await Promise.all(captions.map(async(caption,i)=>{
-    const data=await read(i+1);
-    return {caption,url:URL.createObjectURL(new Blob([data],{type:'image/webp'}))};
+  const {captions,order,stops,animated}=JSON.parse(new TextDecoder().decode(await read('recuerdos-v2')));
+  album=await Promise.all(order.map(async id=>{
+    const asset=id===animated&&!still.matches?id+'a':id;
+    const data=await read(asset).catch(()=>read(id));
+    return {caption:captions[id-1],url:URL.createObjectURL(new Blob([data],{type:'image/webp'}))};
   }));
   const after=$('#viajes');
   after.querySelector('h3').textContent='De la montaña al mar';
   const paras=after.querySelectorAll('p');
   paras[1].textContent='Si extiendo nuestras fotos sobre la mesa, puedo ir de Sopó a Sesquilé y de Guatavita a Cartagena sin levantarme de la silla.';
   paras[2].textContent='En algunas ya casi no se ve el paisaje porque arrimamos demasiado la cara a la cámara. Son de mis favoritas.';
-  for(const [n,date,title,copy] of stops){
+  for(const [id,date,title,...copy] of stops){
     const row=tag('article'),body=tag('div');
-    body.append(tag('p',date,'label'),tag('h3',title),tag('p',copy));
-    row.append(snapshot(n),body);
-    after.before(row);
+    body.append(tag('p',date,'label'),tag('h3',title),...copy.map(p=>tag('p',p)));
+    row.append(snapshot(order.indexOf(id)+1),body);
+    $('#esposos').before(row);
     watch(row);
   }
+  $('#album-title span').textContent=album.length;
   album.forEach((_,i)=>$('.gallery').append(snapshot(i+1)));
   $$('.only-album,#album').forEach(el=>el.hidden=false);
   measure();

@@ -232,7 +232,32 @@ async function loadMemories(){
     const bytes=await response.arrayBuffer();
     return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
   }
-  const {captions,order,stops,animated}=JSON.parse(new TextDecoder().decode(await read('recuerdos-v2')));
+  const {captions,order,stops,animated,places={}}=JSON.parse(new TextDecoder().decode(await read('recuerdos-v2')));
+  function placePhoto(id,place){
+    const card=tag('details',null,'place'),toggle=tag('summary',place.label);
+    const frame=tag('figure'),credit=tag('a',place.credit+' ↗','link');
+    credit.href=place.url;
+    credit.target='_blank';
+    credit.rel='noopener noreferrer';
+    card.append(toggle,frame,credit);
+    card.ontoggle=async()=>{
+      if(!card.open||frame.querySelector('img')||frame.hasAttribute('aria-busy'))return;
+      frame.setAttribute('aria-busy','true');
+      frame.textContent='Cargando la foto…';
+      try{
+        const img=tag('img');
+        img.alt=place.alt;
+        img.src=URL.createObjectURL(new Blob([await read(id+'-lugar')],{type:'image/png'}));
+        await img.decode();
+        frame.replaceChildren(img);
+      }catch{
+        frame.textContent='No se pudo cargar la foto. Cierra y vuelve a abrir para intentarlo de nuevo.';
+      }finally{
+        frame.removeAttribute('aria-busy');
+      }
+    };
+    return card;
+  }
   album=await Promise.all(order.map(async id=>{
     const asset=id===animated&&!still.matches?id+'a':id;
     const data=await read(asset).catch(()=>read(id));
@@ -247,7 +272,8 @@ async function loadMemories(){
     const row=tag('article'),body=tag('div');
     body.append(tag('p',date,'label'),tag('h3',title),...copy.map(p=>tag('p',p)));
     const photo=snapshot(order.indexOf(id)+1);
-    if(id===26)photo.classList.add('full-frame');
+    if(id===26||id===4)photo.classList.add('full-frame');
+    if(places[id])body.append(placePhoto(id,places[id]));
     row.append(photo,body);
     $('#esposos').before(row);
     watch(row);

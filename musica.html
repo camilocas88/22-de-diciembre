@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Ella · Rata Blanca</title>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{margin:0;border:none}html,body,iframe{display:block;width:100%;height:100%;background:#281813}</style></head>
+<body><div id="yt"></div><script>
+const owner=location.origin;
+const tell=msg=>parent.postMessage(msg,owner);
+let player;
+function onYouTubeIframeAPIReady(){
+  player=new YT.Player('yt',{
+    host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',videoId:'y0Mw4Kk8u00',
+    playerVars:{playsinline:1,rel:0,origin:owner,hl:'es'},
+    events:{
+      onReady:()=>tell('ready'),
+      onStateChange:e=>tell(({1:'playing',2:'paused',0:'finished'})[e.data]||'loading'),
+      onAutoplayBlocked:()=>tell('blocked'),
+      onError:()=>tell('error')
+    }
+  });
+}
+window.addEventListener('message',e=>{
+  if(e.origin!==owner||e.source!==parent)return;
+  if(e.data==='play')player?.playVideo?.();
+  if(e.data==='pause')player?.pauseVideo?.();
+});
+</script><script src="https://www.youtube.com/iframe_api"></script></body></html>

@@ -273,7 +273,13 @@ async function loadMemories(){
     const row=tag('article'),body=tag('div');
     body.append(tag('p',date,'label'),tag('h3',title),...copy.map(p=>tag('p',p)));
     const photo=snapshot(order.indexOf(id)+1);
-    if([4,20,26].includes(id))photo.classList.add('full-frame');
+    if([4,20,26,28].includes(id))photo.classList.add('full-frame');
+    if(id===28){
+      row.id='boda';
+      const link=tag('a','Nuestra boda');
+      link.href='#boda';
+      $('#toc a[href="#viajes"]').before(link);
+    }
     if(places[id])body.append(placePhoto(id,places[id]));
     row.append(photo,body);
     $('#esposos').before(row);

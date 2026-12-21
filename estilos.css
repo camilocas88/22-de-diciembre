@@ -36,7 +36,7 @@ header>*{pointer-events:auto}
 .music b:nth-child(5){height:7px;animation-delay:-.1s}
 .music[aria-pressed=true] b{animation-play-state:running}
 @keyframes playing{to{transform:scaleY(.32)}}
-nav{background:var(--cream);border:1px solid #843d1929;box-shadow:0 12px 55px #4f211824;position:absolute;top:55px;left:0;width:min(255px,92vw);padding:12px 22px;border-radius:18px;animation:appear .28s ease-out both}
+nav{background:var(--cream);border:1px solid #843d1929;box-shadow:0 12px 55px #4f211824;position:absolute;top:55px;left:0;width:min(255px,92vw);max-height:calc(100dvh - 100px);overflow-y:auto;padding:12px 22px;border-radius:18px;animation:appear .28s ease-out both}
 nav a{display:block;font:500 1.43rem/1.1 var(--book);padding:12px 0}
 nav a+a{border-top:1px solid #9b583a26}
 #portada{position:relative;isolation:isolate;height:100vh;height:100svh;min-height:595px;overflow:hidden;background:#ffebce}
@@ -88,6 +88,7 @@ article p:not(.label){color:#604132}
 article>*:not(.road),.gallery>button{transition:opacity .75s,transform .75s cubic-bezier(.2,.65,.2,1)}
 #album{background:#f5e2ca;padding-top:90px}
 .gallery{max-width:1100px;margin:56px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:44px 4%}
+@media(min-width:761px){.gallery .snapshot:last-child:nth-child(3n+1){grid-column:2}}
 .snapshot{align-self:center;background:#fffcf4;box-shadow:0 10px 20px #6a361421,0 1px 4px #6a36141a;padding:4.8% 4.8% 5%;rotate:-2deg;width:100%;color:#603626;position:relative}
 .snapshot:nth-child(even),article:nth-of-type(even) .snapshot{rotate:2.5deg}
 article>.snapshot{width:89%;max-width:360px;justify-self:center}

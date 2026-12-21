@@ -242,7 +242,7 @@ article>.date-page{
 .date-page em{display:block;font:500 italic 1.8rem/1 var(--book)}
 .date-page svg{position:absolute;top:15%;left:10%;width:80%;height:66%;stroke:#b34a28;fill:none;stroke-linecap:round;stroke-width:1.8;opacity:.8;transform:rotate(9deg);stroke-dasharray:350;stroke-dashoffset:0;transition:stroke-dashoffset 1.6s .4s ease-out}
 .waiting .date-page svg{stroke-dashoffset:350}
-#navidad .script{margin-top:.52em;font-size:clamp(2rem,3.4vw,2.85rem);color:var(--caramel)}
+#navidad .script{margin-top:.52em;font-size:clamp(2rem,3.4vw,2.85rem);line-height:1.14;text-wrap:balance;color:var(--caramel)}
 #navidad{scroll-margin-top:65px}
 #player{background:#452416 url(assets/ella.webp) center / contain no-repeat}
 #song .close{z-index:3}

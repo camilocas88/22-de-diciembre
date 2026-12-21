@@ -93,6 +93,7 @@ article>*:not(.road),.gallery>button{transition:opacity .75s,transform .75s cubi
 article>.snapshot{width:89%;max-width:360px;justify-self:center}
 .snapshot img{width:100%;aspect-ratio:1.12;object-fit:cover;object-position:50% 46%;background:#f2dfc8}
 article>.snapshot img{aspect-ratio:1}
+article>.snapshot.full-frame img{aspect-ratio:auto 3/4}
 .snapshot span{display:block;font:500 italic clamp(1.13rem,1.85vw,1.48rem)/1.2 var(--book);margin-top:.66em}
 .snapshot:after{position:absolute;right:8%;top:7%;content:"↗";border-radius:50%;width:28px;line-height:28px;background:#fff9ebd9;font-size:16px}
 #carta{background:radial-gradient(ellipse at 50% 20%,#fff8eb,#f9e3ca);overflow:hidden}

@@ -246,7 +246,9 @@ async function loadMemories(){
   for(const [id,date,title,...copy] of stops){
     const row=tag('article'),body=tag('div');
     body.append(tag('p',date,'label'),tag('h3',title),...copy.map(p=>tag('p',p)));
-    row.append(snapshot(order.indexOf(id)+1),body);
+    const photo=snapshot(order.indexOf(id)+1);
+    if(id===26)photo.classList.add('full-frame');
+    row.append(photo,body);
     $('#esposos').before(row);
     watch(row);
   }

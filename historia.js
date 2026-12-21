@@ -51,7 +51,7 @@ function startSong(){
   playRequested=true;
   song.hidden=false;
   dock();
-  songText.textContent=invitation;
+  if($('#external-song').hidden)songText.textContent=invitation;
   // Mover el reproductor a la vista en el propio toque conserva el gesto del usuario.
   scrollToEl(song,true);
   if(ready)playerCommands('play');
@@ -84,6 +84,7 @@ window.addEventListener('message',e=>{
       if(pausedByUser&&song.hidden){playerCommands('pause');break}
       pausedByUser=false;
       playRequested=false;
+      $('#external-song').hidden=true;
       songText.textContent=invitation;
       updatePlayer(true);
       break;
@@ -103,7 +104,8 @@ window.addEventListener('message',e=>{
     case 'error':
       playRequested=false;
       updatePlayer(false);
-      songText.textContent='Puedes escuchar nuestra canción directamente en YouTube.';
+      $('#external-song').hidden=false;
+      songText.textContent='El reproductor no pudo cargar nuestra canción.';
       dock();
       break;
   }
@@ -117,7 +119,12 @@ $('#player').append(playerFrame);
 window.addEventListener('scroll',()=>{
   if(scrollY>80&&song.classList.contains('floating'))dock();
 },{passive:true});
-setTimeout(()=>{if(!ready&&!isPlaying)dock()},8000);
+setTimeout(()=>{
+  if(!ready&&!isPlaying){
+    dock();
+    $('#external-song').hidden=false;
+  }
+},8000);
 
 // El sendero pasa por cada sello, también si el texto cambia de tamaño.
 const route=$('.pathway'),road=$('.road'),trace=$('.trace');

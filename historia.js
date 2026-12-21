@@ -227,7 +227,8 @@ async function loadMemories(){
   const keyBytes=Uint8Array.from(atob(code.replaceAll('-','+').replaceAll('_','/')+'='),s=>s.charCodeAt(0));
   const key=await crypto.subtle.importKey('raw',keyBytes,'AES-GCM',false,['decrypt']);
   async function read(name){
-    const response=await fetch('assets/album/'+name+'.bin');
+    const cache=name==='recuerdos-v2'||name===20?'no-cache':'default';
+    const response=await fetch('assets/album/'+name+'.bin',{cache});
     if(!response.ok)throw Error('Foto no disponible');
     const bytes=await response.arrayBuffer();
     return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
@@ -272,7 +273,7 @@ async function loadMemories(){
     const row=tag('article'),body=tag('div');
     body.append(tag('p',date,'label'),tag('h3',title),...copy.map(p=>tag('p',p)));
     const photo=snapshot(order.indexOf(id)+1);
-    if(id===26||id===4)photo.classList.add('full-frame');
+    if([4,20,26].includes(id))photo.classList.add('full-frame');
     if(places[id])body.append(placePhoto(id,places[id]));
     row.append(photo,body);
     $('#esposos').before(row);

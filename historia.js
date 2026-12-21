@@ -269,6 +269,7 @@ async function loadMemories(){
   const paras=after.querySelectorAll('p');
   paras[1].textContent='Si extiendo nuestras fotos sobre la mesa, puedo ir de Sopó a Sesquilé y de Guatavita a Cartagena sin levantarme de la silla.';
   paras[2].textContent='En algunas ya casi no se ve el paisaje porque arrimamos demasiado la cara a la cámara. Son de mis favoritas.';
+  const spouses=$('#esposos');
   for(const [id,date,title,...copy] of stops){
     const row=tag('article'),body=tag('div');
     body.append(tag('p',date,'label'),tag('h3',title),...copy.map(p=>tag('p',p)));
@@ -276,14 +277,22 @@ async function loadMemories(){
     if([4,20,26,28].includes(id))photo.classList.add('full-frame');
     if(id===28){
       row.id='boda';
+      const pictures=tag('figure');
+      pictures.append(spouses.querySelector('img'),photo);
+      row.append(pictures);
+      body.lastElementChild.classList.add('script');
       const link=tag('a','Nuestra boda');
       link.href='#boda';
       $('#toc a[href="#viajes"]').before(link);
-    }
+    }else row.append(photo);
     if(places[id])body.append(placePhoto(id,places[id]));
-    row.append(photo,body);
-    $('#esposos').before(row);
+    row.append(body);
+    spouses.before(row);
     watch(row);
+  }
+  if($('#boda')){
+    reveal.unobserve(spouses);
+    spouses.remove();
   }
   $('#album-title span').textContent=album.length;
   album.forEach((_,i)=>$('.gallery').append(snapshot(i+1)));

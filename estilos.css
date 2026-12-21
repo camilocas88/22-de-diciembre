@@ -94,7 +94,11 @@ article>*:not(.road),.gallery>button{transition:opacity .75s,transform .75s cubi
 article>.snapshot{width:89%;max-width:360px;justify-self:center}
 .snapshot img{width:100%;aspect-ratio:1.12;object-fit:cover;object-position:50% 46%;background:#f2dfc8}
 article>.snapshot img{aspect-ratio:1}
-article>.snapshot.full-frame img{aspect-ratio:auto 3/4}
+article .snapshot.full-frame img{aspect-ratio:auto 3/4}
+#boda figure{width:89%;max-width:360px;justify-self:center;display:grid;justify-items:center;gap:12px}
+#boda figure>img{width:59%;height:auto;mix-blend-mode:multiply}
+#boda .snapshot{width:100%;margin-bottom:8px}
+#boda .script{margin-top:.65em;color:var(--caramel);font-size:clamp(2.1rem,3.3vw,2.8rem);line-height:1.18}
 .place{margin-top:1rem}
 .place summary{display:flex;align-items:center;gap:.65rem;cursor:pointer;min-height:44px;font:600 .93rem/1.5 var(--sans);color:var(--caramel)}
 .place summary::-webkit-details-marker{display:none}
@@ -180,6 +184,7 @@ dialog::backdrop{background:#2a1009b5;backdrop-filter:blur(5px)}
   article{display:flex;flex-direction:column;gap:26px;align-items:center;margin:0 auto;padding:28px 0 46px 12%;scroll-margin-top:64px}
   article>img{width:70%;max-width:218px}
   article>.snapshot{max-width:260px;margin-bottom:10px}
+  #boda figure{max-width:260px;gap:15px}
   article>div{width:100%;max-width:none}
   article:nth-of-type(even)>:first-child{order:0}
   article p:not(.label){font-size:.96rem}
